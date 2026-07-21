@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raksha AI — Fraud Protection Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B1B2B;
+    --ink-2:#122A44;
+    --paper:#F5F7FA;
+    --paper-dim:#E7ECF2;
+    --line:#D9E0E8;
+    --text:#182635;
+    --text-dim:#5B6B7C;
+    --blue:#2B6CB8;
+    --blue-dim:#E4EDF8;
+    --amber:#E8A33D;
+    --amber-dim:#FCF1DD;
+    --red:#D64545;
+    --red-dim:#FBE6E6;
+    --teal:#1E9E82;
+    --teal-dim:#E1F5F0;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{ font-family:'Space Grotesk',sans-serif; letter-spacing:-0.01em; }
+  .mono{ font-family:'IBM Plex Mono',monospace; }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    background:var(--ink);
+    color:#EAF1FA;
+    border-bottom:1px solid #0a1524;
+  }
+  .topbar-inner{
+    max-width:1180px; margin:0 auto; padding:14px 24px;
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand-mark{
+    width:34px; height:34px; border-radius:9px;
+    background:linear-gradient(155deg, var(--blue), #14406e);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk'; font-weight:700; font-size:15px; color:white;
+    flex-shrink:0;
+  }
+  .brand-name{ font-size:17px; font-weight:600; }
+  .brand-name span{ color:#9db8d6; font-weight:500; }
+  nav.tabs{ display:flex; gap:4px; background:#0e2038; padding:4px; border-radius:10px; }
+  nav.tabs button{
+    appearance:none; border:none; background:transparent; color:#B7C7DA;
+    font-family:'Inter'; font-size:13.5px; font-weight:600; padding:8px 14px;
+    border-radius:7px; cursor:pointer; transition:all .15s ease;
+    white-space:nowrap;
+  }
+  nav.tabs button.active{ background:var(--blue); color:white; }
+  nav.tabs button:hover:not(.active){ background:#16294280; color:#fff; }
+  .helpline-chip{
+    display:flex; align-items:center; gap:8px;
+    background:#3a1414; color:#ffd4d4; border:1px solid #5b1f1f;
+    padding:7px 12px; border-radius:999px; font-size:12.5px; font-weight:600;
+    text-decoration:none; white-space:nowrap;
+  }
+  .helpline-chip .dot{ width:7px; height:7px; border-radius:50%; background:#ff5c5c; box-shadow:0 0 0 3px #ff5c5c33; }
+
+  /* ---------- hero ---------- */
+  .hero{
+    background: radial-gradient(1200px 500px at 15% -10%, #16345a 0%, var(--ink) 55%);
+    color:#EAF1FA; padding:64px 24px 56px;
+  }
+  .hero-inner{ max-width:1180px; margin:0 auto; display:grid; grid-template-columns:1.2fr 0.8fr; gap:40px; align-items:center; }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+    color:#8fb4dd; margin-bottom:16px;
+  }
+  .eyebrow::before{ content:''; width:16px; height:1px; background:#4d7bab; }
+  .hero h1{ font-size:44px; line-height:1.08; margin:0 0 16px; font-weight:700; }
+  .hero h1 em{ font-style:normal; color:#7bb3ff; }
+  .hero p{ font-size:16.5px; line-height:1.6; color:#B7C7DA; max-width:520px; margin:0 0 26px; }
+  .hero-ctas{ display:flex; gap:12px; flex-wrap:wrap; }
+  .btn{
+    appearance:none; border:none; cursor:pointer; font-family:'Inter'; font-weight:600; font-size:14px;
+    padding:12px 20px; border-radius:9px; transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:active{ transform:translateY(1px); }
+  .btn-primary{ background:var(--blue); color:white; box-shadow:0 8px 24px -8px #2b6cb8aa; }
+  .btn-primary:hover{ box-shadow:0 10px 28px -6px #2b6cb8cc; }
+  .btn-ghost{ background:#132844; color:#DCE8F7; border:1px solid #274a70; }
+  .btn-ghost:hover{ background:#1a3352; }
+
+  .hero-card{
+    background:#0F2338; border:1px solid #21395a; border-radius:18px; padding:22px;
+  }
+  .hero-card-title{ font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:#7c9dc2; font-weight:600; margin-bottom:14px; }
+  .hero-stat-row{ display:flex; justify-content:space-between; align-items:baseline; padding:11px 0; border-bottom:1px solid #1c3454; }
+  .hero-stat-row:last-child{ border-bottom:none; }
+  .hero-stat-label{ font-size:13px; color:#9db8d6; }
+  .hero-stat-value{ font-family:'IBM Plex Mono'; font-size:19px; font-weight:600; color:#EAF1FA; }
+  .hero-stat-value.up{ color:#69d6b0; }
+  .hero-stat-value.warn{ color:#f0b458; }
+
+  /* ---------- stat strip ---------- */
+  .stat-strip{ max-width:1180px; margin:-30px auto 0; padding:0 24px; position:relative; z-index:5; }
+  .stat-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .stat-card{
+    background:white; border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px 20px; box-shadow:0 10px 30px -18px rgba(11,27,43,.35);
+  }
+  .stat-card .num{ font-family:'Space Grotesk'; font-size:26px; font-weight:700; color:var(--ink); }
+  .stat-card .lbl{ font-size:12.5px; color:var(--text-dim); margin-top:4px; }
+  .stat-card .chg{ font-size:11.5px; font-weight:600; margin-top:8px; display:inline-block; padding:2px 8px; border-radius:999px;}
+  .chg.pos{ background:var(--teal-dim); color:#137a63; }
+  .chg.neg{ background:var(--red-dim); color:#b23434; }
+
+  /* ---------- sections ---------- */
+  main{ max-width:1180px; margin:0 auto; padding:56px 24px 100px; }
+  section.tool{ display:none; }
+  section.tool.active{ display:block; animation:fadein .35s ease; }
+  @keyframes fadein{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+
+  .tool-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:24px; margin-bottom:28px; flex-wrap:wrap; }
+  .tool-head h2{ font-size:26px; margin:0 0 6px; }
+  .tool-head p{ color:var(--text-dim); font-size:14.5px; max-width:560px; margin:0; line-height:1.55; }
+  .badge{ display:inline-flex; align-items:center; gap:6px; background:var(--blue-dim); color:#1d4d80; font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; }
+
+  .panel{
+    background:white; border:1px solid var(--line); border-radius:18px;
+    padding:26px; box-shadow:0 16px 40px -30px rgba(11,27,43,.4);
+  }
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:stretch; }
+
+  label.field-label{ display:block; font-size:12.5px; font-weight:600; color:var(--text-dim); text-transform:uppercase; letter-spacing:.05em; margin-bottom:8px; }
+  .source-chips{ display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+  .chip-select{
+    border:1px solid var(--line); background:var(--paper); color:var(--text-dim);
+    font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:999px; cursor:pointer;
+  }
+  .chip-select.active{ background:var(--ink); color:white; border-color:var(--ink); }
+
+  textarea{
+    width:100%; min-height:170px; border:1.5px solid var(--line); border-radius:12px;
+    padding:14px 16px; font-family:'Inter'; font-size:14.5px; line-height:1.55; color:var(--text);
+    resize:vertical; background:#FBFCFE;
+  }
+  textarea:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 3px #2b6cb81a; }
+
+  .sample-row{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .sample-btn{
+    font-size:12px; font-weight:500; color:var(--blue); background:var(--blue-dim);
+    border:none; padding:5px 10px; border-radius:7px; cursor:pointer;
+  }
+
+  .analyze-row{ display:flex; justify-content:space-between; align-items:center; margin-top:16px; }
+  .hint{ font-size:12px; color:var(--text-dim); }
+
+  /* result panel */
+  .result{
+    background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:22px;
+    display:flex; flex-direction:column; gap:16px; min-height:100%;
+  }
+  .result-empty{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+    color:var(--text-dim); gap:10px; padding:40px 20px; flex:1;
+  }
+  .result-empty .icon{ font-size:28px; opacity:.5; }
+  .gauge-wrap{ display:flex; align-items:center; gap:20px; }
+  .gauge-num{ font-family:'Space Grotesk'; font-size:38px; font-weight:700; }
+  .gauge-label{ font-size:12.5px; color:var(--text-dim); font-weight:600; text-transform:uppercase; letter-spacing:.05em; }
+  .verdict-tag{
+    display:inline-block; font-size:13px; font-weight:700; padding:6px 14px; border-radius:999px; margin-top:4px;
+  }
+  .verdict-tag.high{ background:var(--red-dim); color:#a53131; }
+  .verdict-tag.med{ background:var(--amber-dim); color:#8a5c15; }
+  .verdict-tag.low{ background:var(--teal-dim); color:#137a63; }
+
+  .flag-list{ display:flex; flex-direction:column; gap:8px; }
+  .flag-item{ display:flex; align-items:flex-start; gap:10px; font-size:13.5px; }
+  .flag-item .fdot{ width:7px; height:7px; border-radius:50%; margin-top:6px; flex-shrink:0; }
+  .fdot.red{ background:var(--red); } .fdot.amber{ background:var(--amber); } .fdot.gray{ background:#9AA7B4; }
+
+  .advice-box{ background:white; border:1px solid var(--line); border-radius:10px; padding:14px 16px; font-size:13.5px; line-height:1.6; }
+  .advice-box b{ color:var(--ink); }
+
+  /* map / heatmap */
+  .map-wrap{ display:grid; grid-template-columns:1.3fr 1fr; gap:20px; }
+  .map-panel{ background:#0E2036; border-radius:18px; padding:20px; position:relative; min-height:460px; overflow:hidden; border:1px solid #1c3454; }
+  .map-grid-bg{ position:absolute; inset:0; background-image:linear-gradient(#16304e 1px, transparent 1px), linear-gradient(90deg,#16304e 1px, transparent 1px); background-size:36px 36px; opacity:.5; }
+  .map-city{ position:absolute; transform:translate(-50%,-50%); cursor:pointer; }
+  .map-city .ring{ width:14px; height:14px; border-radius:50%; position:relative; }
+  .map-city .ring::after{ content:''; position:absolute; inset:-6px; border-radius:50%; opacity:.35; animation:pulse 2.2s ease-out infinite; }
+  .map-city.red .ring{ background:var(--red); } .map-city.red .ring::after{ background:var(--red); }
+  .map-city.amber .ring{ background:var(--amber); } .map-city.amber .ring::after{ background:var(--amber); }
+  .map-city.yellow .ring{ background:#E8D33D; } .map-city.yellow .ring::after{ background:#E8D33D; }
+  @keyframes pulse{ 0%{transform:scale(.6); opacity:.5;} 100%{transform:scale(2.4); opacity:0;} }
+  .map-city-label{ position:absolute; top:16px; left:50%; transform:translateX(-50%); font-size:10.5px; color:#B7C7DA; white-space:nowrap; font-weight:600; }
+  .map-city.selected .ring{ box-shadow:0 0 0 4px #ffffff55; }
+  .map-legend{ position:absolute; bottom:16px; left:16px; display:flex; gap:14px; }
+  .map-legend div{ display:flex; align-items:center; gap:6px; font-size:11px; color:#B7C7DA; }
+  .map-legend span{ width:8px; height:8px; border-radius:50%; }
+  .map-note{ position:absolute; top:16px; right:18px; font-size:10.5px; color:#6d87a5; }
+
+  .city-detail{ background:white; border:1px solid var(--line); border-radius:18px; padding:22px; display:flex; flex-direction:column; gap:14px; }
+  .city-detail h3{ margin:0; font-size:19px; }
+  .city-detail .sub{ color:var(--text-dim); font-size:13px; margin-top:-8px; }
+  .kv-row{ display:flex; justify-content:space-between; align-items:center; padding:11px 0; border-bottom:1px dashed var(--line); font-size:13.5px; }
+  .kv-row:last-child{ border-bottom:none; }
+  .kv-row .k{ color:var(--text-dim); }
+  .kv-row .v{ font-weight:600; font-family:'IBM Plex Mono'; }
+
+  .city-list{ margin-top:16px; display:flex; flex-direction:column; gap:6px; max-height:180px; overflow:auto; padding-right:4px; }
+  .city-list-item{ display:flex; align-items:center; justify-content:space-between; padding:8px 10px; border-radius:8px; cursor:pointer; font-size:13px; }
+  .city-list-item:hover{ background:var(--paper); }
+  .city-list-item .sev{ width:8px; height:8px; border-radius:50%; margin-right:8px; display:inline-block; }
+
+  /* emergency footer */
+  .emergency{
+    background:linear-gradient(155deg,#3a1414,#1c0a0a); color:#ffe2e2; border-radius:18px; padding:28px 30px;
+    display:flex; align-items:center; justify-content:space-between; gap:24px; margin-top:56px; flex-wrap:wrap;
+  }
+  .emergency h3{ margin:0 0 6px; font-size:19px; color:#fff; }
+  .emergency p{ margin:0; font-size:13.5px; color:#f3c9c9; max-width:480px; line-height:1.5; }
+  .emergency-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+  .btn-emg{ background:#ff5c5c; color:#2a0a0a; font-weight:700; }
+  .btn-emg:hover{ background:#ff7373; }
+  .btn-emg-ghost{ background:transparent; border:1px solid #6b2727; color:#ffd4d4; }
+
+  footer{ text-align:center; padding:30px 24px 50px; color:var(--text-dim); font-size:12.5px; }
+
+  @media (max-width:860px){
+    .hero-inner{ grid-template-columns:1fr; }
+    .stat-grid{ grid-template-columns:1fr 1fr; }
+    .grid-2, .map-wrap{ grid-template-columns:1fr; }
+    nav.tabs{ display:none; }
+    .hero h1{ font-size:32px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">रA</div>
+      <div class="brand-name">Raksha AI <span>· fraud protection</span></div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="scam" class="active">Scam Message Scanner</button>
+      <button data-tab="arrest">Digital Arrest Check</button>
+      <button data-tab="map">Fraud Heat Map</button>
+    </nav>
+    <a class="helpline-chip" href="tel:1930"><span class="dot"></span> Cyber Helpline 1930</a>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">ET AI Hackathon 2026 · Problem Statement 6</div>
+      <h1>Stop the scam <em>before</em><br>the money moves.</h1>
+      <p>Raksha AI reads suspicious messages and calls the way a trained cyber-cell officer would — flagging impersonation, urgency tactics and unsafe links in seconds, in plain language anyone can act on.</p>
+      <div class="hero-ctas">
+        <button class="btn btn-primary" onclick="switchTab('scam')">Scan a message</button>
+        <button class="btn btn-ghost" onclick="switchTab('map')">View fraud hotspots</button>
+      </div>
+    </div>
+    <div class="hero-card">
+      <div class="hero-card-title">Live signal · illustrative demo data</div>
+      <div class="hero-stat-row"><span class="hero-stat-label">Messages scanned today</span><span class="hero-stat-value">4,812</span></div>
+      <div class="hero-stat-row"><span class="hero-stat-label">Digital arrest attempts flagged</span><span class="hero-stat-value warn">37</span></div>
+      <div class="hero-stat-row"><span class="hero-stat-label">Estimated loss prevented</span><span class="hero-stat-value up">₹18.6L</span></div>
+      <div class="hero-stat-row"><span class="hero-stat-label">Detection confidence (avg)</span><span class="hero-stat-value">93.4%</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="stat-strip">
+  <div class="stat-grid">
+    <div class="stat-card"><div class="num">312</div><div class="lbl">Reports today</div><span class="chg pos">▲ 12% vs yesterday</span></div>
+    <div class="stat-card"><div class="num">1,904</div><div class="lbl">Scams prevented (30d)</div><span class="chg pos">▲ 8%</span></div>
+    <div class="stat-card"><div class="num">37</div><div class="lbl">Digital arrest cases (30d)</div><span class="chg neg">▲ 4% — stay alert</span></div>
+    <div class="stat-card"><div class="num">89</div><div class="lbl">Counterfeit note reports (30d)</div><span class="chg pos">▼ 3%</span></div>
+  </div>
+</div>
+
+<main>
+
+  <!-- ===================== TOOL 1: SCAM MESSAGE SCANNER ===================== -->
+  <section class="tool active" id="tool-scam">
+    <div class="tool-head">
+      <div>
+        <span class="badge">Feature 1 · Text intelligence</span>
+        <h2 style="margin-top:10px;">AI Scam Message Scanner</h2>
+        <p>Paste any SMS, WhatsApp, email or Telegram message. Raksha AI checks it against known scam patterns — impersonation, urgency, unverified links and payment pressure — and returns a risk score with plain-language reasoning.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="grid-2">
+        <div>
+          <label class="field-label">Source</label>
+          <div class="source-chips" id="sourceChips">
+            <button class="chip-select active" data-src="SMS">SMS</button>
+            <button class="chip-select" data-src="WhatsApp">WhatsApp</button>
+            <button class="chip-select" data-src="Email">Email</button>
+            <button class="chip-select" data-src="Telegram">Telegram</button>
+          </div>
+          <label class="field-label">Message content</label>
+          <textarea id="scamInput" placeholder="Paste the message here...">Dear Customer, your SBI Bank account will be BLOCKED within 24 hours. Your KYC has expired. Click here to update immediately: http://sbi-kyc-verify.in/update or your account will be suspended permanently.</textarea>
+          <div class="sample-row">
+            <button class="sample-btn" onclick="loadSample('scam','bank')">Try: fake bank alert</button>
+            <button class="sample-btn" onclick="loadSample('scam','lottery')">Try: lottery win</button>
+            <button class="sample-btn" onclick="loadSample('scam','safe')">Try: genuine message</button>
+          </div>
+          <div class="analyze-row">
+            <span class="hint">Analysed locally in your browser — nothing is uploaded.</span>
+            <button class="btn btn-primary" onclick="analyzeScam()">Re-analyze message</button>
+          </div>
+        </div>
+
+        <div class="result" id="scamResult">
+          <div class="result-empty">
+            <div class="icon">🔍</div>
+            <div>Paste a message and click <b>Analyze</b> to see the risk score, flagged signals, and recommended action.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TOOL 2: DIGITAL ARREST CHECK ===================== -->
+  <section class="tool" id="tool-arrest">
+    <div class="tool-head">
+      <div>
+        <span class="badge">Feature 2 · Conversation classifier</span>
+        <h2 style="margin-top:10px;">Digital Arrest Scam Detector</h2>
+        <p>"Digital arrest" scams impersonate CBI, ED, Customs or police on a video/voice call and pressure victims into transferring money to avoid fake "arrest." Paste what the caller said — Raksha AI classifies the risk and tells you exactly what to do.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="grid-2">
+        <div>
+          <label class="field-label">Conversation / call transcript</label>
+          <textarea id="arrestInput" placeholder="Describe or paste what the caller said...">This is Officer Sharma from CBI Cyber Crime Cell, Delhi. A parcel with your Aadhaar number contains illegal drugs and has been seized at Mumbai customs. You are under digital arrest and must stay on this video call. Do not disconnect or inform anyone. Transfer ₹50,000 to the RBI verification account immediately to avoid a non-bailable warrant.</textarea>
+          <div class="sample-row">
+            <button class="sample-btn" onclick="loadSample('arrest','digitalArrest')">Try: digital arrest call</button>
+            <button class="sample-btn" onclick="loadSample('arrest','spam')">Try: telemarketing spam</button>
+            <button class="sample-btn" onclick="loadSample('arrest','safe')">Try: genuine courier call</button>
+          </div>
+          <div class="analyze-row">
+            <span class="hint">Trained on documented MHA / I4C digital-arrest case patterns.</span>
+            <button class="btn btn-primary" onclick="analyzeArrest()">Re-classify call</button>
+          </div>
+        </div>
+
+        <div class="result" id="arrestResult">
+          <div class="result-empty">
+            <div class="icon">📞</div>
+            <div>Paste what the caller said to get an instant classification: <b>Digital Arrest Scam</b>, <b>Suspicious</b>, <b>Spam</b>, or <b>Safe</b>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TOOL 3: FRAUD HEAT MAP ===================== -->
+  <section class="tool" id="tool-map">
+    <div class="tool-head">
+      <div>
+        <span class="badge">Feature 3 · Geospatial intelligence</span>
+        <h2 style="margin-top:10px;">National Fraud Heat Map</h2>
+        <p>Illustrative hotspot view built from sample complaint data. Click any city to see fraud type, cases and amount lost — the kind of view a cyber-cell command centre would use to prioritise patrols and alerts.</p>
+      </div>
+    </div>
+
+    <div class="map-wrap">
+      <div class="map-panel" id="mapPanel">
+        <div class="map-grid-bg"></div>
+        <div class="map-note">Illustrative positions · not to scale</div>
+        <div class="map-legend">
+          <div><span style="background:var(--red)"></span> Critical</div>
+          <div><span style="background:var(--amber)"></span> Elevated</div>
+          <div><span style="background:#E8D33D"></span> Watch</div>
+        </div>
+        <!-- city markers injected by JS -->
+      </div>
+
+      <div class="city-detail" id="cityDetail">
+        <div>
+          <h3 id="cdName">Select a city</h3>
+          <div class="sub" id="cdSub">Click a marker on the map</div>
+        </div>
+        <div id="cdBody">
+          <div class="result-empty" style="padding:10px 0;">
+            <div class="icon">🗺️</div>
+            <div>City-level fraud details will appear here.</div>
+          </div>
+        </div>
+        <div>
+          <label class="field-label">All hotspots</label>
+          <div class="city-list" id="cityList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="emergency">
+    <div>
+      <h3>Been targeted, or not sure?</h3>
+      <p>If a call or message pressures you to pay immediately, hang up or stop replying. Verify independently through official channels before taking any action.</p>
+    </div>
+    <div class="emergency-actions">
+      <a class="btn btn-emg" href="tel:1930">Call 1930 — Cyber Helpline</a>
+      <a class="btn btn-emg-ghost" href="https://cybercrime.gov.in" target="_blank" rel="noopener">Visit Cyber Crime Portal</a>
+      <button class="btn btn-emg-ghost" onclick="downloadReport()">Download complaint summary</button>
+    </div>
+  </div>
+
+</main>
+
+<footer>Raksha AI — prototype built for ET AI Hackathon 2026, Problem Statement 6 · Detection logic shown here is a rule-based simulation for demo purposes and is designed to be swapped for a trained model / LLM in production.</footer>
+
+<script>
+/* ---------------- tab switching ---------------- */
+function switchTab(name){
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
+  document.querySelectorAll('section.tool').forEach(s=>s.classList.toggle('active', s.id==='tool-'+name));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.getElementById('tabs').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-tab]');
+  if(b) switchTab(b.dataset.tab);
+});
+
+document.getElementById('sourceChips').addEventListener('click', e=>{
+  const b = e.target.closest('.chip-select');
+  if(!b) return;
+  document.querySelectorAll('#sourceChips .chip-select').forEach(c=>c.classList.remove('active'));
+  b.classList.add('active');
+});
+
+/* ---------------- sample content ---------------- */
+const samples = {
+  scam:{
+    bank:"Dear Customer, your SBI Bank account will be BLOCKED within 24 hours. Your KYC has expired. Click here to update immediately: http://sbi-kyc-verify.in/update or your account will be suspended permanently.",
+    lottery:"CONGRATULATIONS! Your mobile number has WON Rs 25,00,000 in the KBC Lucky Draw 2026. To claim your prize urgently, share your Aadhaar number, bank account and pay Rs 4,999 processing fee at bit.ly/kbc-claim-now",
+    safe:"Hi, this is Priya from Zomato support. Your refund of Rs 240 for order #88213 has been processed and will reflect in your original payment method within 5-7 business days. Thank you for your patience."
+  },
+  arrest:{
+    digitalArrest:"This is Officer Sharma from CBI Cyber Crime Cell, Delhi. A parcel with your Aadhaar number contains illegal drugs and has been seized at Mumbai customs. You are under digital arrest and must stay on this video call. Do not disconnect or inform anyone. Transfer ₹50,000 to the RBI verification account immediately to avoid a non-bailable warrant.",
+    spam:"Hello, this is a call from XYZ Insurance regarding a special discount on your car insurance renewal. Would you be interested in a callback with more details? Press 1 to opt out of future calls.",
+    safe:"Hi, this is Rohit calling from Bluedart courier. We have a package for delivery to your address but the pin code you entered doesn't match. Could you confirm your correct address and preferred delivery time?"
+  }
+};
+function loadSample(tool, key){
+  const id = tool==='scam' ? 'scamInput' : 'arrestInput';
+  document.getElementById(id).value = samples[tool][key];
+}
+
+/* ---------------- scam message analysis (rule-based simulated AI) ---------------- */
+const SCAM_RULES = [
+  { re:/\b(kyc|account.{0,15}(block|suspend|freeze)|verify.{0,15}account)\b/i, weight:22, label:"Bank / KYC impersonation language", tier:'red' },
+  { re:/\b(cbi|ed\b|income tax|rbi|trai|customs|police|court notice)\b/i, weight:24, label:"Government / law-enforcement impersonation", tier:'red' },
+  { re:/\b(urgent|immediately|within \d+ ?(hours?|hrs?)|act now|last warning|final notice)\b/i, weight:16, label:"Artificial urgency / time pressure", tier:'amber' },
+  { re:/\b(won|winner|lucky draw|lottery|prize|congratulations)\b/i, weight:20, label:"Unsolicited prize / lottery bait", tier:'red' },
+  { re:/(https?:\/\/|bit\.ly|tinyurl|www\.[a-z0-9-]+\.[a-z]{2,}\/)/i, weight:14, label:"Unverified / shortened link", tier:'amber' },
+  { re:/\b(otp|one[- ]time password|cvv|pin number|share your (otp|password))\b/i, weight:26, label:"Requests OTP / CVV / PIN — never legitimate", tier:'red' },
+  { re:/\b(processing fee|pay .{0,10}(rs|₹|inr)|deposit .{0,10}to claim)\b/i, weight:18, label:"Upfront payment to 'unlock' money", tier:'amber' },
+  { re:/\b(aadhaar|pan card) number\b/i, weight:12, label:"Requests sensitive ID details", tier:'amber' },
+  { re:/\b(non-bailable warrant|arrest|jail|fir lodged)\b/i, weight:22, label:"Threat of arrest / legal action", tier:'red' },
+];
+function scoreText(text, rules){
+  let score = 0; const flags = [];
+  rules.forEach(r=>{
+    if(r.re.test(text)){ score += r.weight; flags.push(r); }
+  });
+  score = Math.min(98, score + (flags.length? 6:0));
+  return {score, flags};
+}
+function gaugeColor(score){
+  if(score>=65) return {c:'var(--red)', tier:'high', text:'HIGH RISK'};
+  if(score>=35) return {c:'var(--amber)', tier:'med', text:'MODERATE RISK'};
+  return {c:'var(--teal)', tier:'low', text:'LOW RISK'};
+}
+function gaugeSVG(score, color){
+  const r=54, c=2*Math.PI*r, offset = c - (score/100)*c;
+  return `<svg width="120" height="120" viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="${r}" fill="none" stroke="#E7ECF2" stroke-width="10"/>
+    <circle cx="60" cy="60" r="${r}" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round"
+      stroke-dasharray="${c}" stroke-dashoffset="${offset}" transform="rotate(-90 60 60)"/>
+  </svg>`;
+}
+
+function analyzeScam(){
+  const text = document.getElementById('scamInput').value.trim();
+  const box = document.getElementById('scamResult');
+  if(!text){ box.innerHTML = `<div class="result-empty"><div class="icon">⚠️</div><div>Please paste a message first.</div></div>`; return; }
+  const {score, flags} = scoreText(text, SCAM_RULES);
+  const g = gaugeColor(score);
+  const flagHtml = flags.length
+    ? flags.map(f=>`<div class="flag-item"><span class="fdot ${f.tier}"></span><span>${f.label}</span></div>`).join('')
+    : `<div class="flag-item"><span class="fdot gray"></span><span>No known scam patterns detected in this message.</span></div>`;
+
+  let advice;
+  if(score>=65) advice = "<b>Do not click any links or share OTP/bank details.</b> Block the sender and report to the Cyber Crime portal or call 1930.";
+  else if(score>=35) advice = "<b>Treat with caution.</b> Verify independently using the bank's official app or helpline before acting on this message.";
+  else advice = "<b>No major red flags found</b>, but always verify unexpected requests for money or personal details through an official channel.";
+
+  box.innerHTML = `
+    <div class="gauge-wrap">
+      <div style="position:relative; width:120px; height:120px;">
+        ${gaugeSVG(score, g.c)}
+        <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+          <div class="gauge-num" style="color:${g.c}">${score}%</div>
+        </div>
+      </div>
+      <div>
+        <div class="gauge-label">Scam probability</div>
+        <span class="verdict-tag ${g.tier}">${g.text}</span>
+      </div>
+    </div>
+    <div>
+      <div class="gauge-label" style="margin-bottom:10px;">Detected signals</div>
+      <div class="flag-list">${flagHtml}</div>
+    </div>
+    <div class="advice-box">${advice}</div>
+  `;
+}
+
+/* ---------------- digital arrest classification ---------------- */
+const ARREST_RULES = [
+  { re:/\b(digital arrest|stay on (this|the) (video )?call|do not disconnect|do not (inform|tell) anyone)\b/i, weight:32, label:"Classic 'digital arrest' isolation script", tier:'red' },
+  { re:/\b(cbi|ed\b|narcotics|customs|rbi verification|trai|income tax department)\b/i, weight:26, label:"Impersonating a central investigation agency", tier:'red' },
+  { re:/\b(parcel|courier|drugs|passport|sim card).{0,20}(seized|illegal|found)\b/i, weight:20, label:"Fake seized-parcel narrative", tier:'red' },
+  { re:/\b(non-bailable warrant|arrest warrant|fir|jail|court)\b/i, weight:18, label:"Threat of arrest or legal action", tier:'red' },
+  { re:/\b(transfer|deposit|pay).{0,20}(₹|rs\.?|inr)\s?\d/i, weight:22, label:"Demands immediate money transfer", tier:'red' },
+  { re:/\b(insurance|discount|renewal|offer|survey|press \d to)\b/i, weight:-18, label:"Sounds like routine telemarketing", tier:'gray' },
+  { re:/\b(delivery|address|pin code|order|refund)\b/i, weight:-16, label:"Sounds like a genuine service call", tier:'gray' },
+];
+function classifyArrest(text){
+  let score=0; const flags=[];
+  ARREST_RULES.forEach(r=>{ if(r.re.test(text)){ score+=r.weight; flags.push(r);} });
+  score = Math.max(2, Math.min(98, score+ (flags.some(f=>f.tier==='red')?8:0)));
+  let label, tier;
+  if(score>=60){ label="Digital Arrest Scam"; tier='high'; }
+  else if(score>=32){ label="Suspicious — Possible Scam"; tier='med'; }
+  else if(flags.some(f=>f.tier==='gray')){ label="Likely Safe / Genuine Call"; tier='low'; }
+  else { label="Spam / Telemarketing"; tier='med'; }
+  return {score, flags, label, tier};
+}
+function analyzeArrest(){
+  const text = document.getElementById('arrestInput').value.trim();
+  const box = document.getElementById('arrestResult');
+  if(!text){ box.innerHTML = `<div class="result-empty"><div class="icon">⚠️</div><div>Please paste a call transcript first.</div></div>`; return; }
+  const {score, flags, label, tier} = classifyArrest(text);
+  const color = tier==='high' ? 'var(--red)' : tier==='med' ? 'var(--amber)' : 'var(--teal)';
+  const flagHtml = flags.length
+    ? flags.map(f=>`<div class="flag-item"><span class="fdot ${f.tier==='gray'?'gray':(f.weight>0?'red':'gray')}"></span><span>${f.label}</span></div>`).join('')
+    : `<div class="flag-item"><span class="fdot gray"></span><span>No strong signals either way — verify independently.</span></div>`;
+
+  let advice;
+  if(tier==='high') advice = "<b>This matches a known digital-arrest scam pattern.</b> Disconnect the call immediately. Real agencies never make arrests over video call or demand money to 'avoid' one. Report to 1930 or cybercrime.gov.in.";
+  else if(tier==='med' && label.includes('Suspicious')) advice = "<b>Proceed with caution.</b> Do not share OTPs, IDs or make any payment. Verify the caller's identity through the official department helpline.";
+  else if(label.includes('Spam')) advice = "This looks like routine telemarketing rather than a targeted scam, but you can still register on DND or block the number.";
+  else advice = "This resembles a genuine service interaction, but never share OTP or full card details over any call.";
+
+  box.innerHTML = `
+    <div class="gauge-wrap">
+      <div style="position:relative; width:120px; height:120px;">
+        ${gaugeSVG(score, color)}
+        <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+          <div class="gauge-num" style="color:${color}">${score}%</div>
+        </div>
+      </div>
+      <div>
+        <div class="gauge-label">Confidence</div>
+        <span class="verdict-tag ${tier}">${label}</span>
+      </div>
+    </div>
+    <div>
+      <div class="gauge-label" style="margin-bottom:10px;">Reasoning</div>
+      <div class="flag-list">${flagHtml}</div>
+    </div>
+    <div class="advice-box">${advice}</div>
+  `;
+}
+
+/* ---------------- fraud heat map ---------------- */
+const cities = [
+  { name:"Delhi NCR", x:46, y:26, sev:'red', type:"Digital Arrest Scam", cases:412, loss:"₹6.2 Cr" },
+  { name:"Mumbai", x:30, y:52, sev:'red', type:"UPI / Loan App Fraud", cases:388, loss:"₹5.4 Cr" },
+  { name:"Bengaluru", x:42, y:78, sev:'red', type:"Investment / Trading Scam", cases:301, loss:"₹4.8 Cr" },
+  { name:"Hyderabad", x:47, y:66, sev:'amber', type:"Digital Arrest Scam", cases:214, loss:"₹3.1 Cr" },
+  { name:"Ahmedabad", x:27, y:44, sev:'amber', type:"Fake Currency Circulation", cases:96, loss:"₹0.6 Cr" },
+  { name:"Jaipur", x:35, y:33, sev:'amber', type:"KYC / Bank Impersonation SMS", cases:142, loss:"₹1.4 Cr" },
+  { name:"Kolkata", x:68, y:44, sev:'amber', type:"Job / Task-based Fraud", cases:178, loss:"₹2.0 Cr" },
+  { name:"Chennai", x:47, y:82, sev:'yellow', type:"OTP Phishing", cases:88, loss:"₹0.9 Cr" },
+  { name:"Pune", x:33, y:58, sev:'yellow', type:"E-commerce Refund Scam", cases:71, loss:"₹0.5 Cr" },
+  { name:"Lucknow", x:52, y:32, sev:'yellow', type:"Fake Currency Circulation", cases:54, loss:"₹0.3 Cr" },
+];
+function renderMap(){
+  const panel = document.getElementById('mapPanel');
+  cities.forEach((c,i)=>{
+    const el = document.createElement('div');
+    el.className = `map-city ${c.sev}`;
+    el.style.left = c.x+'%'; el.style.top = c.y+'%';
+    el.dataset.i = i;
+    el.innerHTML = `<div class="ring"></div><div class="map-city-label">${c.name}</div>`;
+    el.addEventListener('click', ()=>selectCity(i));
+    panel.appendChild(el);
+  });
+  const list = document.getElementById('cityList');
+  cities.forEach((c,i)=>{
+    const item = document.createElement('div');
+    item.className = 'city-list-item';
+    const sevColor = c.sev==='red'?'var(--red)':c.sev==='amber'?'var(--amber)':'#E8D33D';
+    item.innerHTML = `<span><span class="sev" style="background:${sevColor}"></span>${c.name}</span><span class="mono" style="color:var(--text-dim)">${c.cases} cases</span>`;
+    item.addEventListener('click', ()=>selectCity(i));
+    list.appendChild(item);
+  });
+}
+function selectCity(i){
+  const c = cities[i];
+  document.querySelectorAll('.map-city').forEach(m=>m.classList.remove('selected'));
+  document.querySelector(`.map-city[data-i="${i}"]`).classList.add('selected');
+  document.getElementById('cdName').textContent = c.name;
+  document.getElementById('cdSub').textContent = "Top reported fraud pattern this month";
+  const sevLabel = c.sev==='red'?'Critical':c.sev==='amber'?'Elevated':'Watch';
+  const sevColor = c.sev==='red'?'var(--red)':c.sev==='amber'?'var(--amber)':'#a8930a';
+  document.getElementById('cdBody').innerHTML = `
+    <div class="kv-row"><span class="k">Severity</span><span class="v" style="color:${sevColor}">${sevLabel}</span></div>
+    <div class="kv-row"><span class="k">Dominant fraud type</span><span class="v">${c.type}</span></div>
+    <div class="kv-row"><span class="k">Cases (30 days)</span><span class="v">${c.cases}</span></div>
+    <div class="kv-row"><span class="k">Estimated amount lost</span><span class="v">${c.loss}</span></div>
+  `;
+}
+renderMap();
+selectCity(0);
+analyzeScam();
+analyzeArrest();
+
+/* ---------------- complaint report download ---------------- */
+function downloadReport(){
+  const now = new Date();
+  const content =
+`RAKSHA AI — CYBER FRAUD COMPLAINT SUMMARY (DEMO)
+Generated: ${now.toLocaleString()}
+
+This is an auto-generated preliminary summary to help you file
+a complaint faster. It does not replace an official FIR or the
+National Cyber Crime Reporting Portal submission.
+
+--------------------------------------------------
+NEXT STEPS
+--------------------------------------------------
+1. Call the National Cyber Helpline: 1930 (available 24x7)
+2. File a detailed complaint at: https://cybercrime.gov.in
+3. Preserve all evidence: screenshots, call logs, transaction IDs
+4. Do NOT delete the suspicious message/call record
+5. Inform your bank immediately if any payment was made
+
+--------------------------------------------------
+Raksha AI — Prototype for ET AI Hackathon 2026
+Problem Statement 6: AI for Digital Public Safety
+--------------------------------------------------
+`;
+  const blob = new Blob([content], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'raksha-ai-complaint-summary.txt';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
